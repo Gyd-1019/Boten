@@ -40,7 +40,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npx electron-builder --${{ matrix.platform }} --${{ matrix.arch }}
+      - run: npx electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
       - name: Verify release artifact
         env:
           BATON_TARGET: ${{ matrix.platform }}
