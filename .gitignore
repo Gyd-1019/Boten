@@ -1,0 +1,10 @@
+node_modules/
+out/
+release/
+dist/
+.baton-dev/
+.env*
+*.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

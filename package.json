@@ -1,0 +1,83 @@
+{
+  "name": "baton-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "main": "./out/main/index.js",
+  "scripts": {
+    "postinstall": "npm run electron:install",
+    "electron:install": "node node_modules/electron/install.js",
+    "dev": "electron-vite dev",
+    "build": "npm run typecheck && electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.renderer.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke:desktop": "node scripts/desktop-smoke.mjs",
+    "native:rebuild:electron": "electron-rebuild --force --which-module better-sqlite3-electron",
+    "package:dir": "npm run build && electron-builder --dir",
+    "dist:win": "npm run build && electron-builder --win --x64",
+    "dist:mac:x64": "npm run build && electron-builder --mac --x64",
+    "dist:mac:arm64": "npm run build && electron-builder --mac --arm64",
+    "dist:linux": "npm run build && electron-builder --linux --x64"
+  },
+  "dependencies": {
+    "better-sqlite3-electron": "npm:better-sqlite3@^13.2.0",
+    "lucide-react": "^1.91.0",
+    "node-pty-electron": "npm:node-pty@^1.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/ws": "^8.18.2",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "better-sqlite3": "^13.2.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "node-pty": "^1.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "ai.baton.desktop",
+    "productName": "Baton",
+    "npmRebuild": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json",
+      "bin/**/*"
+    ],
+    "asarUnpack": [
+      "**/*.node",
+      "**/prebuilds/**/*"
+    ],
+    "electronFuses": {
+      "runAsNode": true
+    },
+    "win": {
+      "target": ["nsis"]
+    },
+    "mac": {
+      "target": ["dmg"]
+    },
+    "linux": {
+      "target": ["AppImage"]
+    }
+  }
+}

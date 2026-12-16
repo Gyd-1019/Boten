@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            arch: x64
+          - os: macos-26-intel
+            platform: mac
+            arch: x64
+          - os: macos-26
+            platform: mac
+            arch: arm64
+          - os: ubuntu-latest
+            platform: linux
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Linux desktop smoke dependencies
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install --yes xvfb xauth
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx electron-builder --${{ matrix.platform }} --${{ matrix.arch }}
+      - name: Verify release artifact
+        env:
+          BATON_TARGET: ${{ matrix.platform }}
+        run: node scripts/verify-release.mjs
+      - name: Smoke-test packaged desktop app
+        if: matrix.platform != 'linux'
+        run: npm run smoke:desktop
+      - name: Smoke-test packaged desktop app on Linux
+        if: matrix.platform == 'linux'
+        run: xvfb-run -a npm run smoke:desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baton-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
