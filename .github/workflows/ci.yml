@@ -7,6 +7,8 @@ on:
 
 jobs:
   validate:
+    env:
+      GIT_DEFAULT_HASH: sha256
     timeout-minutes: 45
     strategy:
       fail-fast: false
